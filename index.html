@@ -1,0 +1,1938 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gel Rush Online +: Fábrica de Gel Antibacterial</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      user-select: none;
+      overflow: hidden;
+    }
+    h1, h2, h3, .game-font {
+      font-family: 'Fredoka', sans-serif;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col bg-slate-950">
+
+  <!-- ==================== 1. MENÚ PRINCIPAL / LOBBY ONLINE ==================== -->
+  <div id="menu-screen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-cyan-950 to-slate-900 overflow-y-auto">
+    <div class="max-w-3xl w-full bg-slate-800/95 backdrop-blur-xl rounded-3xl border-2 border-cyan-400/40 shadow-2xl p-6 sm:p-8 my-auto">
+      
+      <!-- Título y subtítulo -->
+      <div class="text-center mb-5">
+        <div class="inline-flex items-center gap-2 bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 px-4 py-1 rounded-full text-xs font-extrabold tracking-wide mb-2">
+          <span>🧪</span> COOPERATIVO 2D • HASTA 4 JUGADORES • CONTROL TÉRMICO
+        </div>
+        <h1 class="text-3xl sm:text-5xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-emerald-300 to-amber-300">
+          Gel Rush Online +
+        </h1>
+        <p class="text-slate-300 text-sm mt-1">
+          Fábrica de Gel Antibacterial: ¡Mezcla alcohol, ajusta la temperatura exacta de cada aroma, envasa y entrega!
+        </p>
+      </div>
+
+      <!-- Mini-guía visual de 4 pasos -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 bg-slate-900/90 p-3.5 rounded-2xl border border-slate-700 mb-5 text-center">
+        <div class="flex flex-col items-center">
+          <div class="w-11 h-11 rounded-2xl bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-xl mb-1">🧴</div>
+          <div class="text-xs font-extrabold text-sky-300">1. Alcohol + Olor</div>
+          <div class="text-[10px] text-slate-400">Pon ambos en el reactor</div>
+        </div>
+        <div class="flex flex-col items-center">
+          <div class="w-11 h-11 rounded-2xl bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-xl mb-1">🌡️</div>
+          <div class="text-xs font-extrabold text-rose-300">2. Ajusta Calor</div>
+          <div class="text-[10px] text-slate-400">❄️ -15° o 🔥 +15° (R / T)</div>
+        </div>
+        <div class="flex flex-col items-center">
+          <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl mb-1">🌪️</div>
+          <div class="text-xs font-extrabold text-amber-300">3. Bate y Envasa</div>
+          <div class="text-[10px] text-slate-400">Llena el frasco pedido</div>
+        </div>
+        <div class="flex flex-col items-center">
+          <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-xl mb-1">🚚</div>
+          <div class="text-xs font-extrabold text-emerald-300">4. ¡Entrega!</div>
+          <div class="text-[10px] text-slate-400">Sigue la flecha amarilla</div>
+        </div>
+      </div>
+
+      <!-- Nombre de Químico -->
+      <div class="bg-slate-900/70 p-3.5 rounded-2xl border border-slate-700 mb-5 flex flex-col sm:flex-row items-center gap-3">
+        <label class="text-xs font-bold uppercase text-cyan-400 whitespace-nowrap">Tu Nombre de Químico:</label>
+        <input id="player-name-input" type="text" maxlength="12" placeholder="Ej. Alex" value="Químico"
+          class="w-full bg-slate-800 border border-slate-600 focus:border-cyan-400 rounded-xl px-3.5 py-2 text-white font-bold text-sm outline-none" />
+      </div>
+
+      <!-- Botones Principales -->
+      <div id="main-buttons-panel" class="space-y-3">
+        <button onclick="createOnlineRoom()" id="btn-create-room"
+          class="btn-3d w-full py-4 bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 game-font text-xl font-bold rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+          <span>🌐</span> Crear Sala Online (4 Jugadores)
+        </button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button onclick="toggleJoinBox()"
+            class="btn-3d py-3.5 bg-cyan-600 hover:bg-cyan-500 text-white game-font text-lg font-bold rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+            <span>🔑</span> Unirse con Código
+          </button>
+
+          <button onclick="startSoloPractice()"
+            class="btn-3d py-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 game-font text-lg font-bold rounded-2xl flex items-center justify-center gap-2 cursor-pointer">
+            <span>🤖</span> Jugar Solo / Practicar (10 min)
+          </button>
+        </div>
+
+        <!-- Caja desplegable para ingresar código de sala -->
+        <div id="join-room-box" class="hidden bg-slate-900 p-4 rounded-2xl border-2 border-cyan-500/50 flex flex-col sm:flex-row gap-3 items-center mt-2">
+          <input id="room-code-input" type="text" maxlength="4" placeholder="CÓDIGO (Ej. ABCD)"
+            class="w-full sm:flex-1 bg-slate-800 border border-slate-600 focus:border-cyan-400 rounded-xl px-4 py-2.5 text-center text-xl font-black tracking-widest uppercase text-cyan-300 outline-none" />
+          <button onclick="joinOnlineRoom()"
+            class="btn-3d w-full sm:w-auto px-6 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold rounded-xl cursor-pointer">
+            Entrar a Sala ➡️
+          </button>
+        </div>
+      </div>
+
+      <!-- Sala de Espera Online -->
+      <div id="waiting-room-panel" class="hidden bg-slate-900/95 p-5 rounded-2xl border-2 border-emerald-400/50 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3">
+          <div>
+            <div class="text-xs font-bold text-slate-400 uppercase">Código de Sala para tus 3 Amigos:</div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="display-room-code" class="game-font text-4xl font-extrabold tracking-widest text-amber-300 bg-slate-800 px-4 py-1 rounded-xl border border-amber-400/40">----</span>
+              <button onclick="copyRoomCode()" class="btn-3d px-3 py-2 bg-slate-700 hover:bg-slate-600 rounded-xl text-xs font-bold text-white cursor-pointer">📋 Copiar</button>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="online-status-badge" class="inline-flex items-center gap-1.5 text-xs font-bold bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full border border-emerald-500/30">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Sala Activa (10:00)
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold text-cyan-300 uppercase mb-2">Químicos Conectados (<span id="players-count-label">1</span>/4):</div>
+          <div id="waiting-players-list" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+          <button onclick="leaveWaitingRoom()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 cursor-pointer">
+            ⬅️ Salir
+          </button>
+          <button id="btn-host-start" onclick="hostStartOnlineGame()"
+            class="btn-3d flex-1 sm:flex-initial px-8 py-3.5 bg-gradient-to-r from-emerald-500 to-cyan-500 text-slate-950 game-font text-xl font-bold rounded-2xl cursor-pointer">
+            🚀 ¡EMPEZAR TURNO DE 10 MIN!
+          </button>
+        </div>
+      </div>
+
+      <!-- Controles resumidos -->
+      <div class="mt-5 pt-3 border-t border-slate-700/70 flex flex-wrap items-center justify-center gap-3 text-xs text-slate-400 text-center">
+        <span>🖱️ <strong>Clic en mesas/suelo</strong> Caminar e Interactuar</span>
+        <span>⌨️ <strong>WASD / Flechas</strong> Mover • <strong>Espacio</strong> Acción • <strong>R / T</strong> Frío / Calor</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2. INTERFAZ SUPERIOR EN PARTIDA (HUD + PEDIDOS GRANDES) ==================== -->
+  <header id="game-hud" class="hidden bg-slate-900/95 border-b-2 border-slate-700 px-3 py-2 z-20 shadow-xl">
+    <div class="max-w-7xl mx-auto flex flex-col gap-2">
+      
+      <!-- Fila Superior: Tarjetas Grandes de Pedidos + Reloj/Puntos -->
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        
+        <!-- TARJETAS GRANDES DE PEDIDOS (ARRIBA A LA IZQUIERDA) -->
+        <div id="orders-strip" class="flex items-stretch gap-2.5 overflow-x-auto pb-1 flex-1">
+          <!-- Generadas dinámicamente por JS -->
+        </div>
+
+        <!-- Marcadores, Reloj y Controles -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="bg-slate-800 border border-cyan-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2">
+            <span class="text-lg">⏱️</span>
+            <span id="hud-timer" class="game-font text-xl sm:text-2xl font-bold text-cyan-300">10:00</span>
+          </div>
+
+          <div class="bg-slate-800 border border-amber-500/40 px-3 py-1.5 rounded-xl flex items-center gap-2">
+            <span class="text-lg">🏆</span>
+            <div>
+              <div class="text-[9px] uppercase font-bold text-slate-400 leading-none">Puntos</div>
+              <div id="hud-score" class="game-font text-lg sm:text-xl font-bold text-amber-300 leading-tight">0</div>
+            </div>
+          </div>
+
+          <div id="hud-room-badge" class="hidden bg-purple-950/80 border border-purple-500/40 px-2.5 py-1.5 rounded-xl text-xs font-bold text-purple-300">
+            Sala: <span id="hud-room-code" class="font-black text-white">----</span>
+          </div>
+
+          <button onclick="toggleAudio()" id="btn-audio" title="Activar/Silenciar Sonido"
+            class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-sm cursor-pointer">
+            🔊
+          </button>
+          <button onclick="triggerEndGameManual()" title="Terminar Partida"
+            class="px-2.5 py-2 rounded-xl bg-rose-900/70 hover:bg-rose-700 border border-rose-500/40 text-xs font-bold text-rose-200 cursor-pointer">
+            🏁 Fin
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner Guía Inteligente en Tiempo Real -->
+      <div id="smart-guide-banner" class="w-full bg-gradient-to-r from-amber-500/20 via-yellow-500/25 to-amber-500/20 border border-amber-400/70 px-4 py-1.5 rounded-xl flex items-center justify-center gap-2 text-center">
+        <span class="text-base animate-bounce">👉</span>
+        <span id="smart-guide-text" class="text-xs sm:text-sm font-extrabold text-amber-200 tracking-wide">
+          SIGUIENTE PASO: Ve por Alcohol 70%
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 3. LIENZO DEL LABORATORIO 2D TOP-DOWN ==================== -->
+  <main id="canvas-wrapper" class="hidden flex-1 relative overflow-hidden bg-slate-900">
+    <canvas id="factory-canvas"></canvas>
+
+    <!-- Controles Táctiles Flotantes para móviles/tablets -->
+    <div class="sm:hidden fixed bottom-3 right-3 z-20 flex gap-2">
+      <button onclick="activateDash()" class="btn-3d w-14 h-14 rounded-full bg-cyan-500 text-slate-950 font-black text-xs shadow-xl">💨<br>TURBO</button>
+      <button onclick="interactNearestStation()" class="btn-3d w-16 h-16 rounded-full bg-emerald-500 text-slate-950 font-black text-xs shadow-xl">⚡<br>ACCIÓN</button>
+    </div>
+  </main>
+
+  <!-- ==================== 4. PODIO FINAL Y MEDALLAS ==================== -->
+  <div id="podium-screen" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-lg overflow-y-auto">
+    <div class="max-w-2xl w-full bg-slate-800 rounded-3xl border-2 border-amber-400/60 shadow-2xl p-6 sm:p-8 text-center my-auto">
+      <div class="text-5xl mb-2">🏆</div>
+      <h2 class="game-font text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-emerald-300">
+        ¡TURNO COMPLETADO!
+      </h2>
+      <p id="podium-summary" class="text-slate-300 text-sm mt-1 mb-6">¡Gran trabajo en equipo en la fábrica de gel antibacterial!</p>
+
+      <div id="podium-cards" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-6 text-left"></div>
+
+      <button onclick="backToMainMenu()"
+        class="btn-3d px-8 py-3.5 bg-gradient-to-r from-cyan-500 to-emerald-500 text-slate-950 game-font text-xl font-bold rounded-2xl cursor-pointer">
+        🔄 Volver al Menú Principal
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Flotante -->
+  <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+    <div id="toast-msg" class="bg-slate-900/95 border border-cyan-400 text-white px-5 py-2 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold">
+      Mensaje
+    </div>
+  </div>
+
+  <!-- ==================== 5. LÓGICA DEL JUEGO + FIREBASE + AUDIO ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // A. INICIALIZACIÓN DE FIREBASE CON RESPALDO LOCAL AUTOMÁTICO
+    // =========================================================================
+    let db = null;
+    let auth = null;
+    let currentUserId = 'local-' + Math.random().toString(36).substring(2, 9);
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'gel-rush-online-plus';
+
+    async function initFirebaseBackend() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            const cred = await signInWithCustomToken(auth, __initial_auth_token);
+            currentUserId = cred.user.uid;
+          } else {
+            const cred = await signInAnonymously(auth);
+            currentUserId = cred.user.uid;
+          }
+        }
+      } catch (err) {
+        console.warn("Respaldo local activado automáticamente:", err);
+        db = null;
+      }
+    }
+    initFirebaseBackend();
+
+    // =========================================================================
+    // B. SINTETIZADOR DE SONIDOS (WEB AUDIO API SIN ARCHIVOS EXTERNOS)
+    // =========================================================================
+    let audioCtx = null;
+    let soundOn = true;
+
+    function playSound(type) {
+      if (!soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'pickup') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.1);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.11);
+          osc.start(now); osc.stop(now + 0.11);
+        } else if (type === 'temp') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(480, now);
+          osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.09);
+          osc.start(now); osc.stop(now + 0.09);
+        } else if (type === 'mix') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(220 + Math.random() * 140, now);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.08);
+          osc.start(now); osc.stop(now + 0.08);
+        } else if (type === 'dash') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(180, now + 0.18);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.19);
+          osc.start(now); osc.stop(now + 0.19);
+        } else if (type === 'damage') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.linearRampToValueAtTime(95, now + 0.35);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.36);
+          osc.start(now); osc.stop(now + 0.36);
+        } else if (type === 'deliver') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g); g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + idx * 0.06);
+            g.gain.setValueAtTime(0.15, now + idx * 0.06);
+            g.gain.exponentialRampToValueAtTime(0.004, now + idx * 0.06 + 0.25);
+            o.start(now + idx * 0.06); o.stop(now + idx * 0.06 + 0.25);
+          });
+        } else if (type === 'trash') {
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(220, now);
+          osc.frequency.linearRampToValueAtTime(120, now + 0.15);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.004, now + 0.16);
+          osc.start(now); osc.stop(now + 0.16);
+        }
+      } catch (e) {}
+    }
+
+    window.toggleAudio = function () {
+      soundOn = !soundOn;
+      document.getElementById('btn-audio').textContent = soundOn ? '🔊' : '🔇';
+      showToast(soundOn ? 'Sonido activado' : 'Sonido silenciado');
+    };
+
+    // =========================================================================
+    // C. CONSTANTES DEL MAPA TOP-DOWN DE LA FÁBRICA (1100 x 650 LÓGICO)
+    // =========================================================================
+    const WORLD_W = 1100;
+    const WORLD_H = 650;
+
+    // Temperaturas exactas requeridas por cada olor
+    const SCENT_PROFILES = {
+      'Aloe': { label: 'Aloe Vera', temp: 20, badge: '❄️ 20°C', icon: '🌵', color: '#22c55e' },
+      'Menta': { label: 'Menta', temp: 35, badge: '🌤️ 35°C', icon: '🌿', color: '#14b8a6' },
+      'Lavanda': { label: 'Lavanda', temp: 50, badge: '🔥 50°C', icon: '💜', color: '#a855f7' },
+      'Cítrico': { label: 'Cítrico', temp: 65, badge: '🌋 65°C', icon: '🍊', color: '#f97316' }
+    };
+
+    const CHARACTER_SKINS = [
+      { id: 0, label: 'Químico Azul', coat: '#38bdf8', hat: '#0284c7' },
+      { id: 1, label: 'Química Rosa', coat: '#f472b6', hat: '#db2777' },
+      { id: 2, label: 'Químico Verde', coat: '#34d399', hat: '#059669' },
+      { id: 3, label: 'Químico Naranja', coat: '#fb923c', hat: '#ea580c' }
+    ];
+
+    const STATIONS = [
+      // Tanques de Alcohol a la izquierda
+      { id: 'alc_65', type: 'alcohol', value: '65%', label: 'Alcohol 65%', sub: 'Suave', icon: '🧴', x: 95, y: 145, w: 96, h: 92, color: '#38bdf8' },
+      { id: 'alc_70', type: 'alcohol', value: '70%', label: 'Alcohol 70%', sub: 'Clásico', icon: '🧴', x: 95, y: 275, w: 96, h: 92, color: '#0ea5e9' },
+      { id: 'alc_80', type: 'alcohol', value: '80%', label: 'Alcohol 80%', sub: 'Hospital', icon: '🧪', x: 95, y: 405, w: 96, h: 92, color: '#6366f1' },
+
+      // Dispensadores de Olor arriba con su temperatura exacta
+      { id: 'scent_aloe', type: 'scent', value: 'Aloe', label: 'Aloe Vera', sub: '❄️ 20°C', icon: '🌵', x: 265, y: 74, w: 108, h: 82, color: '#22c55e' },
+      { id: 'scent_menta', type: 'scent', value: 'Menta', label: 'Menta', sub: '🌤️ 35°C', icon: '🌿', x: 395, y: 74, w: 108, h: 82, color: '#14b8a6' },
+      { id: 'scent_lavanda', type: 'scent', value: 'Lavanda', label: 'Lavanda', sub: '🔥 50°C', icon: '💜', x: 525, y: 74, w: 108, h: 82, color: '#a855f7' },
+      { id: 'scent_citrico', type: 'scent', value: 'Cítrico', label: 'Cítrico', sub: '🌋 65°C', icon: '🍊', x: 655, y: 74, w: 108, h: 82, color: '#f97316' },
+
+      // Ventilador / Extractor de Vapor (Arriba a la derecha)
+      { id: 'exhaust_fan', type: 'fan', label: 'Ventilador', sub: 'Quita vapor', icon: '🌀', x: 845, y: 74, w: 112, h: 82, color: '#38bdf8' },
+
+      // 2 Reactores Centrales con Termómetro Digital + Botones pegados debajo
+      { id: 'reactor_1', type: 'reactor', reactorIdx: 0, label: 'REACTOR 1', sub: 'Mezcla', icon: '🌪️', x: 410, y: 295, w: 136, h: 124, color: '#f59e0b' },
+      { id: 'r1_cool', type: 'temp_btn', reactorIdx: 0, delta: -15, label: '❄️ -15°', x: 372, y: 382, w: 66, h: 36, color: '#0284c7' },
+      { id: 'r1_heat', type: 'temp_btn', reactorIdx: 0, delta: 15, label: '🔥 +15°', x: 448, y: 382, w: 66, h: 36, color: '#dc2626' },
+
+      { id: 'reactor_2', type: 'reactor', reactorIdx: 1, label: 'REACTOR 2', sub: 'Mezcla', icon: '🌪️', x: 645, y: 295, w: 136, h: 124, color: '#f59e0b' },
+      { id: 'r2_cool', type: 'temp_btn', reactorIdx: 1, delta: -15, label: '❄️ -15°', x: 607, y: 382, w: 66, h: 36, color: '#0284c7' },
+      { id: 'r2_heat', type: 'temp_btn', reactorIdx: 1, delta: 15, label: '🔥 +15°', x: 683, y: 382, w: 66, h: 36, color: '#dc2626' },
+
+      // Estación de Trapeador y Envases abajo
+      { id: 'mop_station', type: 'mop', label: 'Trapeador', sub: 'Limpia piso', icon: '🧹', x: 195, y: 562, w: 96, h: 80, color: '#facc15' },
+      { id: 'bot_chico', type: 'bottle', value: 'Chico', label: 'Chico', sub: '60 ml', icon: '💧', x: 315, y: 562, w: 102, h: 80, color: '#94a3b8' },
+      { id: 'bot_mediano', type: 'bottle', value: 'Mediano', label: 'Mediano', sub: '250 ml', icon: '🧴', x: 440, y: 562, w: 106, h: 80, color: '#64748b' },
+      { id: 'bot_galon', type: 'bottle', value: 'Galón', label: 'Galón', sub: '1 L', icon: '🪣', x: 565, y: 562, w: 102, h: 80, color: '#475569' },
+
+      // Banda de Entrega a la derecha
+      { id: 'delivery', type: 'delivery', label: 'ENTREGA', sub: '¡Pon aquí!', icon: '🚚', x: 985, y: 295, w: 115, h: 170, color: '#10b981' },
+
+      // Basurero para tirar lotes dañados o vaciar mano
+      { id: 'trash', type: 'trash', label: 'Basurero', sub: 'Tirar dañado', icon: '🗑️', x: 85, y: 562, w: 92, h: 80, color: '#ef4444' }
+    ];
+
+    // =========================================================================
+    // D. ESTADO GLOBAL DE LA PARTIDA Y MULTIJUGADOR
+    // =========================================================================
+    const state = {
+      duration: 600, // 10 minutos (600 segundos)
+      mode: 'solo',  // 'solo' | 'online'
+      roomCode: null,
+      isHost: false,
+      unsubscribeRoom: null,
+      running: false,
+      timeLeft: 600,
+      teamScore: 0,
+      deliveredCount: 0,
+      orders: [],
+      reactors: [
+        { alcohol: null, scent: null, temp: 20, mixProgress: 0, damage: 0, ruined: false, ready: false },
+        { alcohol: null, scent: null, temp: 20, mixProgress: 0, damage: 0, ruined: false, ready: false }
+      ],
+      spills: [],        // Charcos resbaladizos en el piso: { id, x, y, radius }
+      fogActive: false,  // Nube de vapor de etanol en la planta
+      chaosCooldown: 22, // Segundos para el próximo evento de derrame o vapor
+      players: {},
+      particles: [],
+      lastSyncTime: 0,
+      lastFrameTime: 0
+    };
+
+    const input = {
+      keys: {},
+      targetX: null,
+      targetY: null,
+      targetStationId: null,
+      lastClickTime: 0
+    };
+
+    // =========================================================================
+    // E. FUNCIONES DE LOBBY Y SALAS ONLINE (FIREBASE + RESPALDO LOCAL)
+    // =========================================================================
+    window.toggleJoinBox = function () {
+      const box = document.getElementById('join-room-box');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) {
+        document.getElementById('room-code-input').focus();
+      }
+    };
+
+    function getMyName() {
+      const val = document.getElementById('player-name-input').value.trim();
+      return val || 'Químico';
+    }
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    }
+
+    function getRoomDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'gel_rush_rooms', code);
+    }
+
+    window.createOnlineRoom = async function () {
+      const code = generateRoomCode();
+      state.roomCode = code;
+      state.mode = 'online';
+      state.isHost = true;
+
+      const initialOrders = [createOrder(false), createOrder(false), createOrder(true)];
+      const me = createPlayerEntity(currentUserId, getMyName(), 0, false);
+
+      if (!db) {
+        // Respaldo local automático si no hay Firebase activo en el navegador
+        state.players = { [currentUserId]: me };
+        openWaitingRoomUI(code);
+        renderWaitingPlayersList(state.players);
+        showToast('🌐 Sala creada (modo local activo si no hay red)');
+        return;
+      }
+
+      const btn = document.getElementById('btn-create-room');
+      btn.disabled = true;
+      btn.textContent = 'Creando sala...';
+
+      try {
+        await setDoc(getRoomDocRef(code), {
+          code,
+          status: 'waiting',
+          duration: 600,
+          timeLeft: 600,
+          teamScore: 0,
+          deliveredCount: 0,
+          orders: initialOrders,
+          reactors: [
+            { alcohol: null, scent: null, temp: 20, mixProgress: 0, damage: 0, ruined: false, ready: false },
+            { alcohol: null, scent: null, temp: 20, mixProgress: 0, damage: 0, ruined: false, ready: false }
+          ],
+          players: { [currentUserId]: me },
+          updatedAt: Date.now()
+        });
+
+        openWaitingRoomUI(code);
+        listenToOnlineRoom(code);
+        playSound('pickup');
+      } catch (e) {
+        console.warn("Fallback local en creación de sala:", e);
+        state.players = { [currentUserId]: me };
+        openWaitingRoomUI(code);
+        renderWaitingPlayersList(state.players);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<span>🌐</span> Crear Sala Online (4 Jugadores)';
+      }
+    };
+
+    window.joinOnlineRoom = async function () {
+      const code = document.getElementById('room-code-input').value.trim().toUpperCase();
+      if (code.length !== 4) {
+        showToast('Escribe un código válido de 4 letras');
+        return;
+      }
+
+      if (!db) {
+        showToast('⚠️ Sin conexión en la nube; usa "Jugar Solo / Practicar"');
+        return;
+      }
+
+      try {
+        const ref = getRoomDocRef(code);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) {
+          showToast('❌ No existe ninguna sala con ese código');
+          return;
+        }
+        const data = snap.data();
+        const existingPlayers = data.players || {};
+        const count = Object.keys(existingPlayers).length;
+        if (count >= 4 && !existingPlayers[currentUserId]) {
+          showToast('🚫 La sala ya está llena (4/4 jugadores)');
+          return;
+        }
+
+        state.roomCode = code;
+        state.mode = 'online';
+        state.isHost = false;
+
+        const skinIdx = count % 4;
+        const me = createPlayerEntity(currentUserId, getMyName(), skinIdx, false);
+
+        await updateDoc(ref, {
+          [`players.${currentUserId}`]: me,
+          updatedAt: Date.now()
+        });
+
+        openWaitingRoomUI(code);
+        listenToOnlineRoom(code);
+        playSound('pickup');
+      } catch (e) {
+        showToast('No se pudo unir a la sala');
+      }
+    };
+
+    function openWaitingRoomUI(code) {
+      document.getElementById('main-buttons-panel').classList.add('hidden');
+      document.getElementById('waiting-room-panel').classList.remove('hidden');
+      document.getElementById('display-room-code').textContent = code;
+      document.getElementById('btn-host-start').classList.toggle('hidden', !state.isHost);
+    }
+
+    function renderWaitingPlayersList(playersMap) {
+      const pList = Object.values(playersMap);
+      document.getElementById('players-count-label').textContent = pList.length;
+      const listEl = document.getElementById('waiting-players-list');
+      listEl.innerHTML = pList.map(p => {
+        const skin = CHARACTER_SKINS[p.skinIdx % 4];
+        return `
+          <div class="bg-slate-800 border border-slate-600 rounded-xl p-2.5 text-center">
+            <div class="w-8 h-8 rounded-full mx-auto mb-1 border-2 border-white" style="background:${skin.coat}"></div>
+            <div class="text-xs font-bold text-white truncate">${p.name}</div>
+            <div class="text-[10px] text-slate-400">${skin.label}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.leaveWaitingRoom = function () {
+      if (state.unsubscribeRoom) {
+        state.unsubscribeRoom();
+        state.unsubscribeRoom = null;
+      }
+      state.roomCode = null;
+      document.getElementById('waiting-room-panel').classList.add('hidden');
+      document.getElementById('main-buttons-panel').classList.remove('hidden');
+    };
+
+    window.copyRoomCode = function () {
+      if (!state.roomCode) return;
+      const temp = document.createElement('input');
+      temp.value = state.roomCode;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(`📋 Código ${state.roomCode} copiado`);
+    };
+
+    function listenToOnlineRoom(code) {
+      if (state.unsubscribeRoom) state.unsubscribeRoom();
+      state.unsubscribeRoom = onSnapshot(getRoomDocRef(code), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+
+        const playersMap = data.players || {};
+        renderWaitingPlayersList(playersMap);
+
+        Object.keys(playersMap).forEach(uid => {
+          if (uid === currentUserId && state.running) return;
+          state.players[uid] = playersMap[uid];
+        });
+
+        state.timeLeft = data.timeLeft ?? state.timeLeft;
+        state.teamScore = data.teamScore ?? 0;
+        state.deliveredCount = data.deliveredCount ?? 0;
+        if (data.orders) state.orders = data.orders;
+        if (data.reactors) state.reactors = data.reactors;
+        if (data.spills) state.spills = data.spills;
+        if (typeof data.fogActive === 'boolean') state.fogActive = data.fogActive;
+
+        if (data.status === 'playing' && !state.running) {
+          enterGameArena();
+        } else if (data.status === 'finished' && state.running) {
+          showPodiumScreen();
+        }
+
+        if (state.running) {
+          renderOrdersHUD();
+          updateSmartGuide();
+        }
+      }, (err) => {
+        console.error("Error de sincronización:", err);
+      });
+    }
+
+    window.hostStartOnlineGame = async function () {
+      if (!state.isHost) return;
+      if (db && state.roomCode) {
+        try {
+          await updateDoc(getRoomDocRef(state.roomCode), {
+            status: 'playing',
+            timeLeft: 600,
+            updatedAt: Date.now()
+          });
+          return;
+        } catch (e) {}
+      }
+      // Si está en respaldo local, iniciar directamente con bots
+      startSoloPractice();
+    };
+
+    // =========================================================================
+    // F. MODO JUGAR SOLO / PRACTICAR (10 MIN CON BOTS AYUDANTES)
+    // =========================================================================
+    window.startSoloPractice = function () {
+      state.mode = 'solo';
+      state.roomCode = null;
+      state.isHost = true;
+      state.timeLeft = 600;
+      state.teamScore = 0;
+      state.deliveredCount = 0;
+      state.spills = [];
+      state.fogActive = false;
+      state.chaosCooldown = 18;
+      state.orders = [createOrder(false), createOrder(false), createOrder(true)];
+      state.reactors = [
+        { alcohol: null, scent: null, temp: 20, mixProgress: 0, damage: 0, ruined: false, ready: false },
+        { alcohol: null, scent: null, temp: 20, mixProgress: 0, damage: 0, ruined: false, ready: false }
+      ];
+
+      state.players = {};
+      state.players[currentUserId] = createPlayerEntity(currentUserId, getMyName(), 0, false);
+      state.players['bot_1'] = createPlayerEntity('bot_1', 'Bot Verde', 2, true);
+      state.players['bot_2'] = createPlayerEntity('bot_2', 'Bot Naranja', 3, true);
+
+      enterGameArena();
+    };
+
+    function createPlayerEntity(id, name, skinIdx, isBot) {
+      const spawns = [
+        { x: 310, y: 310 },
+        { x: 780, y: 310 },
+        { x: 520, y: 195 },
+        { x: 520, y: 465 }
+      ];
+      const sp = spawns[skinIdx % 4];
+      return {
+        id,
+        name,
+        skinIdx,
+        isBot,
+        x: sp.x,
+        y: sp.y,
+        walkCycle: 0,
+        holding: null,
+        dashTimer: 0,
+        dashCooldown: 0,
+        slipTimer: 0,
+        delivered: 0
+      };
+    }
+
+    function createOrder(forceVip = false) {
+      const alcohols = ['65%', '70%', '80%'];
+      const scents = ['Aloe', 'Menta', 'Lavanda', 'Cítrico'];
+      const bottles = ['Chico', 'Mediano', 'Galón'];
+      const clients = [
+        { icon: '🏥', name: 'Hospital' },
+        { icon: '🏫', name: 'Escuela' },
+        { icon: '🏋️', name: 'Gimnasio' },
+        { icon: '✈️', name: 'Aeropuerto' },
+        { icon: '💊', name: 'Farmacia' }
+      ];
+      const vip = forceVip || Math.random() < 0.28;
+      const client = clients[Math.floor(Math.random() * clients.length)];
+      return {
+        id: Math.random().toString(36).substring(2, 8),
+        clientIcon: client.icon,
+        clientName: client.name,
+        alcohol: alcohols[Math.floor(Math.random() * alcohols.length)],
+        scent: scents[Math.floor(Math.random() * scents.length)],
+        bottle: bottles[Math.floor(Math.random() * bottles.length)],
+        vip,
+        points: vip ? 250 : 120,
+        timeLeft: 90,
+        maxTime: 90
+      };
+    }
+
+    // =========================================================================
+    // G. INICIO DE ARENA, BUCLE DE JUEGO, PEDIDOS GRANDES Y GUÍA INTELIGENTE
+    // =========================================================================
+    let timerInterval = null;
+    let animFrameId = null;
+
+    function enterGameArena() {
+      state.running = true;
+      document.getElementById('menu-screen').classList.add('hidden');
+      document.getElementById('podium-screen').classList.add('hidden');
+      document.getElementById('game-hud').classList.remove('hidden');
+      document.getElementById('canvas-wrapper').classList.remove('hidden');
+
+      if (state.mode === 'online' && state.roomCode) {
+        document.getElementById('hud-room-badge').classList.remove('hidden');
+        document.getElementById('hud-room-code').textContent = state.roomCode;
+      } else {
+        document.getElementById('hud-room-badge').classList.add('hidden');
+      }
+
+      resizeCanvas();
+      renderOrdersHUD();
+      updateSmartGuide();
+      playSound('deliver');
+
+      if (timerInterval) clearInterval(timerInterval);
+      timerInterval = setInterval(secondTick, 1000);
+
+      state.lastFrameTime = performance.now();
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function secondTick() {
+      if (!state.running) return;
+
+      if (state.isHost) {
+        state.timeLeft--;
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          finishMatch();
+          return;
+        }
+
+        // Actualizar temporizador de cada pedido
+        state.orders.forEach((ord, idx) => {
+          ord.timeLeft = Math.max(0, (ord.timeLeft || 90) - 1);
+          if (ord.timeLeft === 0) {
+            state.orders[idx] = createOrder(false);
+            showToast('⏰ ¡Un cliente se fue! Llegó un nuevo pedido');
+          }
+        });
+
+        // Eventos periódicos de caos: derrame de gel o vapor de etanol
+        state.chaosCooldown--;
+        if (state.chaosCooldown <= 0) {
+          triggerChaosEvent();
+          state.chaosCooldown = 26 + Math.floor(Math.random() * 10);
+        }
+
+        if (state.mode === 'online' && db && state.roomCode) {
+          updateDoc(getRoomDocRef(state.roomCode), {
+            timeLeft: state.timeLeft,
+            orders: state.orders,
+            spills: state.spills,
+            fogActive: state.fogActive
+          }).catch(() => {});
+        }
+      }
+
+      const m = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
+      const s = String(state.timeLeft % 60).padStart(2, '0');
+      document.getElementById('hud-timer').textContent = `${m}:${s}`;
+      document.getElementById('hud-score').textContent = state.teamScore;
+      renderOrdersHUD();
+    }
+
+    function triggerChaosEvent() {
+      // Alternar entre derrames resbaladizos y vapor de alcohol
+      if (!state.fogActive && Math.random() < 0.45) {
+        state.fogActive = true;
+        playSound('damage');
+        showToast('🌫️ ¡Fuga de vapor de alcohol! Activa el Ventilador (🌀) arriba');
+        updateSmartGuide();
+      } else if (state.spills.length < 3) {
+        const spillSpots = [
+          { x: 270, y: 245 },
+          { x: 530, y: 215 },
+          { x: 530, y: 465 },
+          { x: 825, y: 240 },
+          { x: 825, y: 445 }
+        ];
+        const spot = spillSpots[Math.floor(Math.random() * spillSpots.length)];
+        state.spills.push({
+          id: 'spill_' + Date.now() + Math.random(),
+          x: spot.x + (Math.random() * 30 - 15),
+          y: spot.y + (Math.random() * 30 - 15),
+          radius: 34
+        });
+        playSound('damage');
+        showToast('💦 ¡Derrame de gel en el piso! Toma el Trapeador (🧹) para limpiarlo');
+        updateSmartGuide();
+      }
+      syncSharedFactoryState();
+    }
+
+    // Determina exactamente cuál es el siguiente paso y adónde apunta la flecha amarilla
+    function getNextGuideStep() {
+      const me = state.players[currentUserId];
+      const order = state.orders[0];
+      if (!me || !order) return { text: '¡Prepara gel antibacterial!', targetId: 'alc_70' };
+
+      // 0A. Si llevo el Trapeador en mano y hay charcos -> Ir directo sobre el charco
+      if (me.holding?.kind === 'mop' && state.spills.length > 0) {
+        return { text: '🧹 ¡Camina sobre los charcos azules del piso para limpiarlos (+25 pts)!', targetId: null, customPoint: state.spills[0] };
+      }
+
+      // 0B. Si hay vapor de alcohol cubriendo la planta -> Activar el Ventilador
+      if (state.fogActive) {
+        return { text: '🌀 ¡Vapor de alcohol! Ve al Ventilador arriba y actívalo (+30 pts)', targetId: 'exhaust_fan' };
+      }
+
+      // 0C. Si hay derrames en el piso y tengo manos libres -> Ir por el Trapeador
+      if (state.spills.length > 0 && !me.holding) {
+        return { text: '🧹 ¡Hay un derrame resbaladizo! Toma el Trapeador abajo', targetId: 'mop_station' };
+      }
+
+      // 1. Si tengo un lote dañado por calor en la mano -> Tirar al Basurero
+      if (me.holding?.kind === 'ruined') {
+        return { text: '💥 ¡Lote dañado por temperatura! Tíralo en el Basurero (🗑️)', targetId: 'trash' };
+      }
+
+      // 2. Si algún reactor tiene lote dañado -> Recogerlo para tirarlo
+      const ruinedIdx = state.reactors.findIndex(r => r.ruined);
+      if (ruinedIdx !== -1 && !me.holding) {
+        return { text: `💥 ¡REACTOR ${ruinedIdx + 1} dañado! Tócalo para sacar el lote y tirarlo`, targetId: `reactor_${ruinedIdx + 1}` };
+      }
+
+      // 3. Si llevo gel terminado -> ¡Entregar!
+      if (me.holding?.kind === 'gel') {
+        return { text: '🚚 ¡CORRE A LA BANDA DE ENTREGA a la derecha!', targetId: 'delivery' };
+      }
+
+      // 4. Si llevo un frasco vacío -> Ir al reactor listo
+      if (me.holding?.kind === 'bottle') {
+        const readyIdx = state.reactors.findIndex(r => r.ready);
+        if (readyIdx !== -1) {
+          return { text: `🧴 Toca el REACTOR ${readyIdx + 1} para envasar el gel listo`, targetId: `reactor_${readyIdx + 1}` };
+        }
+        return { text: '⏳ Espera a que el reactor termine de batir a la temperatura ideal', targetId: 'reactor_1' };
+      }
+
+      // 5. Si algún reactor ya está listo -> Ve por el frasco pedido
+      const readyReactorIdx = state.reactors.findIndex(r => r.ready);
+      if (readyReactorIdx !== -1 && !me.holding) {
+        const botMap = { 'Chico': 'bot_chico', 'Mediano': 'bot_mediano', 'Galón': 'bot_galon' };
+        return { text: `✨ ¡Gel listo! Toma un envase ${order.bottle} abajo`, targetId: botMap[order.bottle] || 'bot_mediano' };
+      }
+
+      // 6. Si llevo alcohol o aroma en la mano -> Depositarlo en el reactor
+      if (me.holding?.kind === 'alcohol' || me.holding?.kind === 'scent') {
+        const rTarget = (!state.reactors[0].ready && !state.reactors[0].ruined && (!state.reactors[0].alcohol || !state.reactors[0].scent))
+          ? 'reactor_1' : 'reactor_2';
+        return { text: `🌪️ Deposita ${me.holding.value} en el ${rTarget === 'reactor_1' ? 'REACTOR 1' : 'REACTOR 2'}`, targetId: rTarget };
+      }
+
+      // 7. Revisar pasos en el Reactor 1
+      const r0 = state.reactors[0];
+      if (!r0.alcohol) {
+        const alcMap = { '65%': 'alc_65', '70%': 'alc_70', '80%': 'alc_80' };
+        return { text: `1️⃣ Toma Alcohol ${order.alcohol} en los tanques de la izquierda`, targetId: alcMap[order.alcohol] || 'alc_70' };
+      }
+      if (!r0.scent) {
+        const scentMap = { 'Aloe': 'scent_aloe', 'Menta': 'scent_menta', 'Lavanda': 'scent_lavanda', 'Cítrico': 'scent_citrico' };
+        const sp = SCENT_PROFILES[order.scent];
+        return { text: `2️⃣ Toma ${order.scent} (${sp.badge}) en la barra superior`, targetId: scentMap[order.scent] || 'scent_aloe' };
+      }
+      if (r0.alcohol && r0.scent && !r0.ready) {
+        const reqTemp = SCENT_PROFILES[r0.scent]?.temp ?? 20;
+        if (r0.temp < reqTemp) {
+          return { text: `🔥 ¡SUBE EL CALOR del Reactor 1 a ${reqTemp}°C! (Botón 🔥 +15° o tecla T)`, targetId: 'r1_heat' };
+        }
+        if (r0.temp > reqTemp) {
+          return { text: `❄️ ¡ENFRÍA el Reactor 1 a ${reqTemp}°C! (Botón ❄️ -15° o tecla R)`, targetId: 'r1_cool' };
+        }
+        return { text: `🌪️ ¡Temperatura perfecta (${reqTemp}°C)! Quédate junto al REACTOR 1 para batir`, targetId: 'reactor_1' };
+      }
+
+      return { text: '🧪 Prepara el siguiente pedido en el Reactor 2', targetId: 'reactor_2' };
+    }
+
+    function updateSmartGuide() {
+      const guide = getNextGuideStep();
+      document.getElementById('smart-guide-text').textContent = guide.text;
+    }
+
+    // TARJETAS DE PEDIDOS GRANDES Y SÚPER VISIBLES CON PROGRESO EN VIVO (✓)
+    function renderOrdersHUD() {
+      const strip = document.getElementById('orders-strip');
+      const r0 = state.reactors[0];
+      const r1 = state.reactors[1];
+
+      strip.innerHTML = state.orders.map((o, idx) => {
+        const sp = SCENT_PROFILES[o.scent] || SCENT_PROFILES['Aloe'];
+        const isFirst = idx === 0;
+        const pct = Math.max(0, Math.round(((o.timeLeft ?? 90) / (o.maxTime ?? 90)) * 100));
+
+        // Comprobar si el reactor ya tiene el alcohol o el aroma de este pedido
+        const hasAlc = (r0.alcohol === o.alcohol && !r0.ruined) || (r1.alcohol === o.alcohol && !r1.ruined);
+        const hasScent = (r0.scent === o.scent && !r0.ruined) || (r1.scent === o.scent && !r1.ruined);
+        const isReady = (r0.ready && r0.alcohol === o.alcohol && r0.scent === o.scent) ||
+                        (r1.ready && r1.alcohol === o.alcohol && r1.scent === o.scent);
+
+        return `
+          <div class="flex-shrink-0 min-w-[265px] rounded-2xl p-2.5 border-2 transition-all ${
+            isFirst
+              ? 'bg-slate-800 border-amber-400 shadow-lg shadow-amber-500/15'
+              : 'bg-slate-800/85 border-slate-600'
+          }">
+            <!-- Cabecera Cliente + Puntos -->
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="text-base">${o.clientIcon || '🏥'}</span>
+                <span class="text-xs font-extrabold text-white">${o.clientName || 'Cliente'}</span>
+                ${o.vip ? '<span class="bg-amber-400 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded-md">⭐ VIP</span>' : ''}
+              </div>
+              <span class="text-xs font-black text-emerald-400">+${o.points} pts</span>
+            </div>
+
+            <!-- 3 Pasos Numerados con Checkmarks Verdes (✓) en vivo -->
+            <div class="grid grid-cols-3 gap-1.5 text-center text-[11px]">
+              <div class="px-1.5 py-1 rounded-lg border ${hasAlc ? 'bg-emerald-950/90 border-emerald-400 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-200'}">
+                <div class="text-[9px] font-bold opacity-75">1. Alcohol</div>
+                <div class="font-extrabold">🧴 ${o.alcohol} ${hasAlc ? '✓' : ''}</div>
+              </div>
+
+              <div class="px-1.5 py-1 rounded-lg border ${hasScent ? 'bg-emerald-950/90 border-emerald-400 text-emerald-300' : 'bg-slate-900 border-slate-700 text-slate-200'}">
+                <div class="text-[9px] font-bold opacity-75">2. Olor + Calor</div>
+                <div class="font-extrabold truncate">${sp.icon} ${o.scent} ${hasScent ? '✓' : ''}</div>
+                <div class="text-[10px] font-black text-amber-300">${sp.badge}</div>
+              </div>
+
+              <div class="px-1.5 py-1 rounded-lg border ${isReady ? 'bg-amber-500/20 border-amber-400 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-200'}">
+                <div class="text-[9px] font-bold opacity-75">3. Envase</div>
+                <div class="font-extrabold">📦 ${o.bottle}</div>
+              </div>
+            </div>
+
+            <!-- Barra de tiempo restante del cliente -->
+            <div class="w-full h-1.5 bg-slate-950 rounded-full mt-2 overflow-hidden">
+              <div class="h-full transition-all duration-500 ${pct < 30 ? 'bg-rose-500' : 'bg-emerald-400'}" style="width:${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // H. MOVIMIENTO, CONTROL TÉRMICO DE REACTORES Y BOTS AYUDANTES
+    // =========================================================================
+    function gameLoop(now) {
+      if (!state.running) return;
+      const dt = Math.min(0.05, (now - state.lastFrameTime) / 1000);
+      state.lastFrameTime = now;
+
+      updateLocalPlayer(dt);
+      if (state.mode === 'solo') {
+        updateBots(dt);
+      }
+      updateReactors(dt);
+      updateParticles(dt);
+
+      if (state.mode === 'online' && db && state.roomCode && now - state.lastSyncTime > 120) {
+        state.lastSyncTime = now;
+        const me = state.players[currentUserId];
+        if (me) {
+          updateDoc(getRoomDocRef(state.roomCode), {
+            [`players.${currentUserId}`]: me
+          }).catch(() => {});
+        }
+      }
+
+      renderCanvas();
+      animFrameId = requestAnimationFrame(gameLoop);
+    }
+
+    function updateLocalPlayer(dt) {
+      const me = state.players[currentUserId];
+      if (!me) return;
+
+      if (me.dashCooldown > 0) me.dashCooldown = Math.max(0, me.dashCooldown - dt);
+      if (me.dashTimer > 0) me.dashTimer = Math.max(0, me.dashTimer - dt);
+
+      // Si resbaló en un charco, gira brevemente
+      if (me.slipTimer > 0) {
+        me.slipTimer = Math.max(0, me.slipTimer - dt);
+        me.walkCycle += dt * 28;
+        return;
+      }
+
+      let vx = 0;
+      let vy = 0;
+      if (input.keys['w'] || input.keys['ArrowUp']) vy -= 1;
+      if (input.keys['s'] || input.keys['ArrowDown']) vy += 1;
+      if (input.keys['a'] || input.keys['ArrowLeft']) vx -= 1;
+      if (input.keys['d'] || input.keys['ArrowRight']) vx += 1;
+
+      if (vx !== 0 || vy !== 0) {
+        input.targetX = null;
+        input.targetY = null;
+        input.targetStationId = null;
+      } else if (input.targetX !== null && input.targetY !== null) {
+        const dx = input.targetX - me.x;
+        const dy = input.targetY - me.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 14) {
+          vx = dx / dist;
+          vy = dy / dist;
+        } else {
+          input.targetX = null;
+          input.targetY = null;
+          if (input.targetStationId) {
+            const st = STATIONS.find(s => s.id === input.targetStationId);
+            input.targetStationId = null;
+            if (st) interactWithStation(me, st);
+          }
+        }
+      }
+
+      const speed = me.dashTimer > 0 ? 480 : 280;
+      if (vx !== 0 || vy !== 0) {
+        const len = Math.hypot(vx, vy);
+        vx /= len;
+        vy /= len;
+        me.x += vx * speed * dt;
+        me.y += vy * speed * dt;
+        me.walkCycle += dt * (me.dashTimer > 0 ? 18 : 11);
+
+        if (me.dashTimer > 0 && Math.random() < 0.6) {
+          spawnParticles(me.x, me.y + 12, '#38bdf8', 2);
+        }
+      }
+
+      me.x = Math.max(155, Math.min(WORLD_W - 85, me.x));
+      me.y = Math.max(125, Math.min(WORLD_H - 95, me.y));
+
+      // Verificar interacción/resbalón con charcos en el piso
+      checkFloorSpills(me, true);
+    }
+
+    function checkFloorSpills(player, isMe) {
+      if (!state.spills || state.spills.length === 0) return;
+
+      for (let i = state.spills.length - 1; i >= 0; i--) {
+        const sp = state.spills[i];
+        const dist = Math.hypot(player.x - sp.x, player.y - sp.y);
+        if (dist < sp.radius + 14) {
+          if (player.holding?.kind === 'mop') {
+            // Limpiar el charco al instante
+            state.spills.splice(i, 1);
+            state.teamScore += 25;
+            document.getElementById('hud-score').textContent = state.teamScore;
+            spawnParticles(sp.x, sp.y, '#facc15', 14);
+            if (isMe) {
+              playSound('pickup');
+              showToast('✨ ¡Derrame limpiado! +25 puntos');
+              updateSmartGuide();
+            }
+            syncSharedFactoryState();
+          } else if (!player.slipTimer || player.slipTimer <= 0) {
+            // Resbalar brevemente si no lleva trapeador
+            player.slipTimer = 0.85;
+            spawnParticles(sp.x, sp.y, '#38bdf8', 10);
+            if (isMe) {
+              playSound('damage');
+              showToast('💦 ¡Resbalaste! Usa el Trapeador (🧹) para limpiar');
+            }
+          }
+        }
+      }
+    }
+
+    function updateReactors(dt) {
+      let stateChanged = false;
+      const fogPenalty = state.fogActive ? 0.55 : 1.0; // El vapor ralentiza la mezcla hasta encender el ventilador
+
+      state.reactors.forEach((r, idx) => {
+        if (r.alcohol && r.scent && !r.ready && !r.ruined) {
+          const st = STATIONS.find(s => s.id === `reactor_${idx + 1}`);
+          const reqTemp = SCENT_PROFILES[r.scent]?.temp ?? 20;
+          const tempDiff = Math.abs(r.temp - reqTemp);
+          const someoneNear = Object.values(state.players).some(p => Math.hypot(p.x - st.x, p.y - st.y) < 125);
+
+          if (tempDiff === 0) {
+            // Temperatura ideal: mezcla limpiamente y reduce daño residual
+            r.damage = Math.max(0, r.damage - 0.15 * dt);
+            const rate = (someoneNear ? 0.36 : 0.16) * fogPenalty;
+            r.mixProgress = Math.min(1, r.mixProgress + rate * dt);
+
+            if (someoneNear && Math.random() < 0.12) {
+              playSound('mix');
+              spawnParticles(st.x, st.y - 12, '#34d399', 1);
+            }
+            if (r.mixProgress >= 1) {
+              r.ready = true;
+              stateChanged = true;
+              playSound('pickup');
+              spawnParticles(st.x, st.y, '#34d399', 14);
+              renderOrdersHUD();
+              updateSmartGuide();
+            }
+          } else {
+            // Temperatura incorrecta: sube la barra de daño térmico
+            const dmgRate = tempDiff >= 30 ? 0.24 : 0.15;
+            r.damage = Math.min(1, r.damage + dmgRate * dt);
+            if (Math.random() < 0.12) {
+              spawnParticles(st.x, st.y - 12, '#ef4444', 1);
+            }
+            if (r.damage >= 1) {
+              r.ruined = true;
+              stateChanged = true;
+              playSound('damage');
+              spawnParticles(st.x, st.y, '#ef4444', 18);
+              showToast(`💥 ¡El lote del REACTOR ${idx + 1} se dañó por temperatura incorrecta! Tíralo al Basurero 🗑️`);
+              renderOrdersHUD();
+              updateSmartGuide();
+            }
+          }
+        }
+      });
+
+      if (stateChanged && state.mode === 'online' && state.isHost) {
+        syncSharedFactoryState();
+      }
+    }
+
+    // Bots ayudantes inteligentes para modo Práctica Solo (respetan la temperatura)
+    function updateBots(dt) {
+      Object.values(state.players).forEach(bot => {
+        if (!bot.isBot) return;
+        const order = state.orders[1] || state.orders[0];
+        if (!order) return;
+
+        let targetSt = null;
+        const r1 = state.reactors[1];
+
+        if (bot.holding?.kind === 'ruined') {
+          targetSt = STATIONS.find(s => s.id === 'trash');
+        } else if (r1.ruined && !bot.holding) {
+          targetSt = STATIONS.find(s => s.id === 'reactor_2');
+        } else if (bot.holding?.kind === 'gel') {
+          targetSt = STATIONS.find(s => s.id === 'delivery');
+        } else if (bot.holding?.kind === 'bottle') {
+          targetSt = STATIONS.find(s => s.id === 'reactor_2');
+        } else if (r1.ready && !bot.holding) {
+          const botMap = { 'Chico': 'bot_chico', 'Mediano': 'bot_mediano', 'Galón': 'bot_galon' };
+          targetSt = STATIONS.find(s => s.id === (botMap[order.bottle] || 'bot_mediano'));
+        } else if (bot.holding?.kind === 'alcohol' || bot.holding?.kind === 'scent') {
+          targetSt = STATIONS.find(s => s.id === 'reactor_2');
+        } else if (!r1.alcohol) {
+          const alcMap = { '65%': 'alc_65', '70%': 'alc_70', '80%': 'alc_80' };
+          targetSt = STATIONS.find(s => s.id === (alcMap[order.alcohol] || 'alc_70'));
+        } else if (!r1.scent) {
+          const scentMap = { 'Aloe': 'scent_aloe', 'Menta': 'scent_menta', 'Lavanda': 'scent_lavanda', 'Cítrico': 'scent_citrico' };
+          targetSt = STATIONS.find(s => s.id === (scentMap[order.scent] || 'scent_aloe'));
+        } else {
+          const reqTemp = SCENT_PROFILES[r1.scent]?.temp ?? 20;
+          if (r1.temp < reqTemp) {
+            targetSt = STATIONS.find(s => s.id === 'r2_heat');
+          } else if (r1.temp > reqTemp) {
+            targetSt = STATIONS.find(s => s.id === 'r2_cool');
+          } else {
+            targetSt = STATIONS.find(s => s.id === 'reactor_2');
+          }
+        }
+
+        if (targetSt) {
+          const dx = targetSt.x - bot.x;
+          const dy = targetSt.y - bot.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 78) {
+            bot.x += (dx / dist) * 195 * dt;
+            bot.y += (dy / dist) * 195 * dt;
+            bot.walkCycle += dt * 9;
+          } else {
+            if (targetSt.type === 'temp_btn') {
+              if (!bot.tempCooldown || performance.now() - bot.tempCooldown > 450) {
+                bot.tempCooldown = performance.now();
+                interactWithStation(bot, targetSt);
+              }
+            } else if (!(targetSt.type === 'reactor' && r1.alcohol && r1.scent && !r1.ready && !r1.ruined)) {
+              interactWithStation(bot, targetSt);
+            }
+          }
+        }
+      });
+    }
+
+    function adjustNearestReactorTemp(delta) {
+      const me = state.players[currentUserId];
+      if (!me) return;
+      const d0 = Math.hypot(me.x - 410, me.y - 295);
+      const d1 = Math.hypot(me.x - 645, me.y - 295);
+      const idx = d0 <= d1 ? 0 : 1;
+      changeReactorTemperature(idx, delta, true);
+    }
+
+    function changeReactorTemperature(reactorIdx, delta, isMe) {
+      const r = state.reactors[reactorIdx];
+      if (!r) return;
+      r.temp = Math.max(5, Math.min(80, r.temp + delta));
+      if (isMe) {
+        playSound('temp');
+        updateSmartGuide();
+      }
+      syncSharedFactoryState();
+    }
+
+    window.activateDash = function () {
+      const me = state.players[currentUserId];
+      if (!me || me.dashCooldown > 0) return;
+      me.dashTimer = 0.32;
+      me.dashCooldown = 1.2;
+      playSound('dash');
+      spawnParticles(me.x, me.y, '#38bdf8', 8);
+    };
+
+    window.interactNearestStation = function () {
+      const me = state.players[currentUserId];
+      if (!me) return;
+      let nearest = null;
+      let bestDist = 115;
+      STATIONS.forEach(st => {
+        const d = Math.hypot(me.x - st.x, me.y - st.y);
+        if (d < bestDist) {
+          bestDist = d;
+          nearest = st;
+        }
+      });
+      if (nearest) {
+        interactWithStation(me, nearest);
+      }
+    };
+
+    function interactWithStation(player, st) {
+      const isMe = player.id === currentUserId;
+
+      if (st.type === 'temp_btn') {
+        changeReactorTemperature(st.reactorIdx, st.delta, isMe);
+        return;
+      }
+
+      if (st.type === 'alcohol') {
+        player.holding = { kind: 'alcohol', value: st.value };
+        if (isMe) playSound('pickup');
+      } else if (st.type === 'scent') {
+        player.holding = { kind: 'scent', value: st.value };
+        if (isMe) playSound('pickup');
+      } else if (st.type === 'bottle') {
+        player.holding = { kind: 'bottle', value: st.value };
+        if (isMe) playSound('pickup');
+      } else if (st.type === 'mop') {
+        if (player.holding?.kind === 'mop') {
+          player.holding = null;
+          if (isMe) {
+            playSound('trash');
+            showToast('🧹 Trapeador guardado');
+          }
+        } else {
+          player.holding = { kind: 'mop', value: '🧹 Trapeador' };
+          if (isMe) {
+            playSound('pickup');
+            showToast('🧹 ¡Trapeador en mano! Camina sobre los charcos para limpiar');
+          }
+        }
+      } else if (st.type === 'fan') {
+        if (state.fogActive) {
+          state.fogActive = false;
+          state.teamScore += 30;
+          document.getElementById('hud-score').textContent = state.teamScore;
+          spawnParticles(st.x, st.y + 30, '#38bdf8', 18);
+          if (isMe) {
+            playSound('deliver');
+            showToast('🌀 ¡Ventilador activado! Vapor despejado (+30 pts)');
+          }
+          syncSharedFactoryState();
+        } else if (isMe) {
+          playSound('temp');
+          showToast('🌀 El aire ya está limpio');
+        }
+      } else if (st.type === 'trash') {
+        if (player.holding) {
+          player.holding = null;
+          if (isMe) {
+            playSound('trash');
+            showToast('🗑️ Basurero vaciado');
+          }
+        }
+      } else if (st.type === 'reactor') {
+        const r = state.reactors[st.reactorIdx];
+
+        // Si el lote se dañó por temperatura, sacarlo para llevarlo al basurero
+        if (r.ruined && !player.holding) {
+          player.holding = { kind: 'ruined', value: '💥 Dañado' };
+          state.reactors[st.reactorIdx] = { alcohol: null, scent: null, temp: r.temp, mixProgress: 0, damage: 0, ruined: false, ready: false };
+          if (isMe) {
+            playSound('trash');
+            showToast('💥 Llevando lote dañado al Basurero 🗑️');
+          }
+          renderOrdersHUD();
+          syncSharedFactoryState();
+        } else if (player.holding?.kind === 'alcohol' && !r.alcohol && !r.ready && !r.ruined) {
+          r.alcohol = player.holding.value;
+          player.holding = null;
+          if (isMe) playSound('pickup');
+          renderOrdersHUD();
+          syncSharedFactoryState();
+        } else if (player.holding?.kind === 'scent' && !r.scent && !r.ready && !r.ruined) {
+          r.scent = player.holding.value;
+          player.holding = null;
+          if (isMe) playSound('pickup');
+          renderOrdersHUD();
+          syncSharedFactoryState();
+        } else if (player.holding?.kind === 'bottle' && r.ready) {
+          player.holding = {
+            kind: 'gel',
+            alcohol: r.alcohol,
+            scent: r.scent,
+            bottle: player.holding.value
+          };
+          state.reactors[st.reactorIdx] = { alcohol: null, scent: null, temp: r.temp, mixProgress: 0, damage: 0, ruined: false, ready: false };
+          if (isMe) {
+            playSound('pickup');
+            spawnParticles(st.x, st.y, '#34d399', 10);
+          }
+          renderOrdersHUD();
+          syncSharedFactoryState();
+        } else if (r.alcohol && r.scent && !r.ready && !r.ruined) {
+          const reqTemp = SCENT_PROFILES[r.scent]?.temp ?? 20;
+          if (r.temp === reqTemp) {
+            r.mixProgress = Math.min(1, r.mixProgress + 0.25);
+            if (r.mixProgress >= 1) r.ready = true;
+            if (isMe) playSound('mix');
+            renderOrdersHUD();
+            syncSharedFactoryState();
+          } else if (isMe) {
+            showToast(`🌡️ Ajusta primero la temperatura a ${reqTemp}°C`);
+          }
+        }
+      } else if (st.type === 'delivery') {
+        if (player.holding?.kind === 'gel') {
+          const gel = player.holding;
+          const matchIdx = state.orders.findIndex(o =>
+            o.alcohol === gel.alcohol && o.scent === gel.scent && o.bottle === gel.bottle
+          );
+
+          let earned = 80;
+          if (matchIdx !== -1) {
+            earned = state.orders[matchIdx].points;
+            state.orders.splice(matchIdx, 1);
+            state.orders.push(createOrder(false));
+          } else {
+            state.orders.shift();
+            state.orders.push(createOrder(false));
+          }
+
+          player.holding = null;
+          player.delivered = (player.delivered || 0) + 1;
+          state.deliveredCount += 1;
+          state.teamScore += earned;
+          document.getElementById('hud-score').textContent = state.teamScore;
+
+          if (isMe) {
+            playSound('deliver');
+            showToast(`🎉 ¡Pedido entregado! +${earned} puntos`);
+          }
+          spawnParticles(st.x - 20, st.y, '#34d399', 18);
+          renderOrdersHUD();
+          syncSharedFactoryState();
+        }
+      }
+
+      if (isMe) updateSmartGuide();
+    }
+
+    function syncSharedFactoryState() {
+      if (state.mode === 'online' && db && state.roomCode) {
+        updateDoc(getRoomDocRef(state.roomCode), {
+          teamScore: state.teamScore,
+          deliveredCount: state.deliveredCount,
+          orders: state.orders,
+          reactors: state.reactors,
+          spills: state.spills,
+          fogActive: state.fogActive
+        }).catch(() => {});
+      }
+    }
+
+    // =========================================================================
+    // I. EVENTOS DE TECLADO, RATÓN Y TÁCTIL SOBRE EL CANVAS
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (!state.running) return;
+      const k = e.key;
+      input.keys[k] = true;
+      input.keys[k.toLowerCase()] = true;
+
+      if (k === ' ' || k === 'e' || k === 'E') {
+        e.preventDefault();
+        interactNearestStation();
+      } else if (k === 'r' || k === 'R') {
+        e.preventDefault();
+        adjustNearestReactorTemp(-15);
+      } else if (k === 't' || k === 'T') {
+        e.preventDefault();
+        adjustNearestReactorTemp(15);
+      } else if (k === 'Shift') {
+        e.preventDefault();
+        activateDash();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      input.keys[e.key] = false;
+      input.keys[e.key.toLowerCase()] = false;
+    });
+
+    const canvas = document.getElementById('factory-canvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      const wrapper = document.getElementById('canvas-wrapper');
+      if (!wrapper) return;
+      canvas.width = wrapper.clientWidth;
+      canvas.height = wrapper.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!state.running) return;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = WORLD_W / rect.width;
+      const scaleY = WORLD_H / rect.height;
+      const wx = (e.clientX - rect.left) * scaleX;
+      const wy = (e.clientY - rect.top) * scaleY;
+
+      const now = performance.now();
+      if (now - input.lastClickTime < 280) {
+        activateDash();
+      }
+      input.lastClickTime = now;
+
+      // Priorizar botones de temperatura pegados a los reactores
+      let clickedStation = null;
+      for (const st of STATIONS) {
+        if (st.type === 'temp_btn') {
+          if (Math.abs(wx - st.x) <= st.w * 0.55 && Math.abs(wy - st.y) <= st.h * 0.55) {
+            clickedStation = st;
+            break;
+          }
+        }
+      }
+      if (!clickedStation) {
+        for (const st of STATIONS) {
+          if (st.type !== 'temp_btn' && Math.abs(wx - st.x) <= st.w * 0.65 && Math.abs(wy - st.y) <= st.h * 0.65) {
+            clickedStation = st;
+            break;
+          }
+        }
+      }
+
+      if (clickedStation) {
+        const me = state.players[currentUserId];
+        // Los botones de termostato responden al instante al clic o al acercarse
+        if (clickedStation.type === 'temp_btn') {
+          interactWithStation(me, clickedStation);
+          return;
+        }
+        if (me && Math.hypot(me.x - clickedStation.x, me.y - clickedStation.y) < 115) {
+          interactWithStation(me, clickedStation);
+        } else {
+          input.targetX = clickedStation.x;
+          input.targetY = clickedStation.y;
+          input.targetStationId = clickedStation.id;
+        }
+      } else {
+        input.targetX = wx;
+        input.targetY = wy;
+        input.targetStationId = null;
+      }
+    });
+
+    // =========================================================================
+    // J. RENDERIZADO GRÁFICO TOP-DOWN (LABORATORIO, REACTORES TÉRMICOS, FLECHA)
+    // =========================================================================
+    function spawnParticles(x, y, color, count) {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 40 + Math.random() * 110;
+        state.particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 0.45 + Math.random() * 0.3,
+          color,
+          size: 4 + Math.random() * 4
+        });
+      }
+    }
+
+    function updateParticles(dt) {
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) state.particles.splice(i, 1);
+      }
+    }
+
+    function drawRoundRect(x, y, w, h, r, fill, stroke = null, lw = 3) {
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, r);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.lineWidth = lw;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
+    }
+
+    function renderCanvas() {
+      ctx.save();
+      ctx.scale(canvas.width / WORLD_W, canvas.height / WORLD_H);
+
+      // 1. Suelo de laboratorio cuadriculado
+      ctx.fillStyle = '#1e293b';
+      ctx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.08)';
+      ctx.lineWidth = 2;
+      const tile = 55;
+      for (let x = 0; x < WORLD_W; x += tile) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, WORLD_H); ctx.stroke();
+      }
+      for (let y = 0; y < WORLD_H; y += tile) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(WORLD_W, y); ctx.stroke();
+      }
+
+      drawRoundRect(16, 16, WORLD_W - 32, WORLD_H - 32, 24, null, '#334155', 10);
+
+      // 2. Destino de clic del jugador local
+      if (input.targetX !== null && input.targetY !== null) {
+        ctx.beginPath();
+        ctx.arc(input.targetX, input.targetY, 14, 0, Math.PI * 2);
+        ctx.strokeStyle = '#facc15';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      }
+
+      // 2B. Dibujar charcos resbaladizos en el piso
+      (state.spills || []).forEach(sp => {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.radius, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(56, 189, 248, 0.35)';
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#7dd3fc';
+        ctx.stroke();
+
+        ctx.font = '20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('💦', sp.x, sp.y + 7);
+        ctx.restore();
+      });
+
+      // 3. Dibujar Estaciones
+      const guide = getNextGuideStep();
+      STATIONS.forEach(st => {
+        if (st.type === 'temp_btn') return; // Se dibujan justo después encima del borde del reactor
+
+        const isHighlighted = guide.targetId === st.id;
+        const rx = st.x - st.w / 2;
+        const ry = st.y - st.h / 2;
+
+        if (isHighlighted) {
+          const glow = 6 + Math.sin(performance.now() * 0.01) * 4;
+          drawRoundRect(rx - glow, ry - glow, st.w + glow * 2, st.h + glow * 2, 22, 'rgba(250, 204, 21, 0.22)', '#facc15', 3);
+        }
+
+        if (st.type === 'reactor') {
+          const r = state.reactors[st.reactorIdx];
+          const reqTemp = r.scent ? SCENT_PROFILES[r.scent].temp : null;
+          const borderCol = r.ruined ? '#ef4444' : (r.ready ? '#10b981' : st.color);
+
+          drawRoundRect(rx, ry, st.w, st.h, 20, '#0f172a', borderCol, 4);
+
+          // Termómetro digital arriba del reactor ("Actual / Meta °C")
+          const tempOk = reqTemp !== null && r.temp === reqTemp;
+          drawRoundRect(st.x - 56, ry - 26, 112, 22, 8, tempOk ? '#065f46' : '#1e293b', tempOk ? '#34d399' : '#fbbf24', 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11px Inter';
+          ctx.textAlign = 'center';
+          const metaTxt = reqTemp !== null ? `${r.temp}° / ${reqTemp}°C` : `🌡️ ${r.temp}°C`;
+          ctx.fillText(metaTxt, st.x, ry - 11);
+
+          // Tanque circular central
+          ctx.beginPath();
+          ctx.arc(st.x, st.y - 8, 32, 0, Math.PI * 2);
+          ctx.fillStyle = r.ruined ? '#991b1b' : (r.ready ? '#10b981' : (r.alcohol || r.scent ? '#0284c7' : '#1e293b'));
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = r.ruined ? '#fca5a5' : (r.ready ? '#a7f3d0' : '#94a3b8');
+          ctx.stroke();
+
+          // Barra circular de progreso de mezcla
+          if (r.mixProgress > 0 && !r.ready && !r.ruined) {
+            ctx.beginPath();
+            ctx.arc(st.x, st.y - 8, 38, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * r.mixProgress);
+            ctx.strokeStyle = '#facc15';
+            ctx.lineWidth = 6;
+            ctx.stroke();
+          }
+
+          // Barra de daño térmico si está fuera de temperatura
+          if (r.damage > 0 && !r.ruined) {
+            drawRoundRect(st.x - 45, st.y + 26, 90, 8, 4, '#450a0a', '#ef4444', 1.5);
+            drawRoundRect(st.x - 45, st.y + 26, 90 * r.damage, 8, 4, '#ef4444');
+          }
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 11px Inter';
+          ctx.textAlign = 'center';
+          ctx.fillText(st.label, st.x, ry + 15);
+
+          ctx.font = 'bold 11px Inter';
+          ctx.fillStyle = r.ruined ? '#fca5a5' : (r.ready ? '#a7f3d0' : '#e2e8f0');
+          const statusTxt = r.ruined
+            ? '💥 ¡DAÑADO!'
+            : (r.ready ? '¡LISTO! 🧴' : `${r.alcohol || '---'} + ${r.scent || '---'}`);
+          ctx.fillText(statusTxt, st.x, st.y + 44);
+        } else {
+          drawRoundRect(rx, ry, st.w, st.h, 18, '#0f172a', st.color, 3.5);
+          ctx.font = '25px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText(st.icon, st.x, st.y - 5);
+
+          ctx.fillStyle = '#f8fafc';
+          ctx.font = 'bold 12px Inter';
+          ctx.fillText(st.label, st.x, st.y + 17);
+
+          ctx.fillStyle = st.type === 'scent' ? '#fde047' : '#94a3b8';
+          ctx.font = 'bold 11px Inter';
+          ctx.fillText(st.sub, st.x, st.y + 32);
+        }
+      });
+
+      // Botones clicables de termostato pegados debajo de cada reactor ('❄️ -15°' y '🔥 +15°')
+      STATIONS.filter(s => s.type === 'temp_btn').forEach(btn => {
+        const isHighlighted = guide.targetId === btn.id;
+        const bx = btn.x - btn.w / 2;
+        const by = btn.y - btn.h / 2;
+        if (isHighlighted) {
+          drawRoundRect(bx - 4, by - 4, btn.w + 8, btn.h + 8, 12, 'rgba(250, 204, 21, 0.35)', '#facc15', 2.5);
+        }
+        drawRoundRect(bx, by, btn.w, btn.h, 10, btn.color, '#ffffff', 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'extrabold 11px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText(btn.label, btn.x, btn.y + 4);
+      });
+
+      // 4. Dibujar Personajes con sombrero de químico
+      const sortedPlayers = Object.values(state.players).sort((a, b) => a.y - b.y);
+      sortedPlayers.forEach(p => drawCharacter(p));
+
+      // 5. Partículas
+      state.particles.forEach(pt => {
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+        ctx.fillStyle = pt.color;
+        ctx.fill();
+      });
+
+      // 5B. Niebla de vapor de etanol cuando está activa
+      if (state.fogActive) {
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.42)';
+        ctx.fillRect(16, 16, WORLD_W - 32, WORLD_H - 32);
+
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'extrabold 16px Inter';
+        ctx.textAlign = 'center';
+        ctx.fillText('🌫️ ¡VAPOR DE ALCOHOL! Activa el Ventilador (🌀) arriba', WORLD_W / 2, 185);
+      }
+
+      // 6. Flecha amarilla guía en pantalla
+      drawSmartGuideArrow(guide);
+
+      ctx.restore();
+    }
+
+    function drawCharacter(p) {
+      const skin = CHARACTER_SKINS[p.skinIdx % 4];
+      const bob = Math.sin(p.walkCycle) * 4;
+
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      if (p.slipTimer > 0) {
+        ctx.rotate(Math.sin(p.walkCycle) * 0.55);
+      }
+
+      // Sombra en el piso
+      ctx.beginPath();
+      ctx.ellipse(0, 22, 20, 10, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(0,0,0,0.4)';
+      ctx.fill();
+
+      // Cuerpo / Bata de laboratorio
+      drawRoundRect(-18, -14 + bob, 36, 34, 12, skin.coat, '#ffffff', 2.5);
+
+      // Cabeza
+      ctx.beginPath();
+      ctx.arc(0, -22 + bob, 14, 0, Math.PI * 2);
+      ctx.fillStyle = '#fde68a';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+
+      // Gorro de químico
+      drawRoundRect(-13, -38 + bob, 26, 12, 6, skin.hat, '#ffffff', 1.5);
+
+      // Ojos
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(-5, -22 + bob, 2.2, 0, Math.PI * 2);
+      ctx.arc(5, -22 + bob, 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Etiqueta con el nombre
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px Inter';
+      ctx.textAlign = 'center';
+      ctx.fillText(p.name, 0, 38);
+
+      // Objeto que sostiene en sus manos
+      if (p.holding) {
+        drawRoundRect(-34, -64 + bob, 68, 22, 8, '#0f172a', '#38bdf8', 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px Inter';
+        let itemLabel = '';
+        if (p.holding.kind === 'gel') {
+          itemLabel = `🧴 ${p.holding.alcohol} ${p.holding.scent}`;
+        } else if (p.holding.kind === 'bottle') {
+          itemLabel = `📦 ${p.holding.value}`;
+        } else {
+          itemLabel = `${p.holding.value}`;
+        }
+        ctx.fillText(itemLabel, 0, -49 + bob);
+      }
+
+      ctx.restore();
+    }
+
+    function drawSmartGuideArrow(guide) {
+      let tx = null;
+      let ty = null;
+
+      if (guide.customPoint) {
+        tx = guide.customPoint.x;
+        ty = guide.customPoint.y - 34;
+      } else if (guide.targetId) {
+        const st = STATIONS.find(s => s.id === guide.targetId);
+        if (!st) return;
+        tx = st.x;
+        ty = st.y - st.h / 2 - (st.type === 'reactor' ? 42 : 20);
+      } else {
+        return;
+      }
+
+      const bounce = Math.sin(performance.now() * 0.01) * 8;
+
+      ctx.save();
+      ctx.translate(tx, ty + bounce);
+      ctx.beginPath();
+      ctx.moveTo(0, 14);
+      ctx.lineTo(-14, -6);
+      ctx.lineTo(-5, -6);
+      ctx.lineTo(-5, -20);
+      ctx.lineTo(5, -20);
+      ctx.lineTo(5, -6);
+      ctx.lineTo(14, -6);
+      ctx.closePath();
+      ctx.fillStyle = '#facc15';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#0f172a';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // K. FIN DE PARTIDA Y PODIO
+    // =========================================================================
+    window.triggerEndGameManual = function () {
+      finishMatch();
+    };
+
+    async function finishMatch() {
+      if (state.mode === 'online' && db && state.roomCode && state.isHost) {
+        try {
+          await updateDoc(getRoomDocRef(state.roomCode), { status: 'finished' });
+        } catch (e) {}
+      }
+      showPodiumScreen();
+    }
+
+    function showPodiumScreen() {
+      state.running = false;
+      clearInterval(timerInterval);
+      cancelAnimationFrame(animFrameId);
+      playSound('deliver');
+
+      document.getElementById('game-hud').classList.add('hidden');
+      document.getElementById('canvas-wrapper').classList.add('hidden');
+      document.getElementById('podium-screen').classList.remove('hidden');
+
+      document.getElementById('podium-summary').textContent =
+        `Puntuación Total del Equipo: ${state.teamScore} pts • Lotes Entregados: ${state.deliveredCount}`;
+
+      const playersList = Object.values(state.players);
+      const medals = [
+        { title: '🥇 Maestro Termoquímico', desc: 'Precisión perfecta de temperatura' },
+        { title: '⚡ Rayo del Laboratorio', desc: 'Velocidad supersónica en planta' },
+        { title: '🫧 Rey de la Espuma', desc: 'Experto en mezclas limpias' },
+        { title: '🧪 Alquimista Estelar', desc: 'Gran trabajo en equipo' }
+      ];
+
+      const cardsEl = document.getElementById('podium-cards');
+      cardsEl.innerHTML = playersList.map((p, idx) => {
+        const skin = CHARACTER_SKINS[p.skinIdx % 4];
+        const medal = medals[idx % medals.length];
+        return `
+          <div class="bg-slate-900/90 border border-slate-700 rounded-2xl p-4 flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl flex-shrink-0 border-2 border-white flex items-center justify-center font-black text-slate-950" style="background:${skin.coat}">
+              🧪
+            </div>
+            <div>
+              <div class="font-extrabold text-white text-sm">${p.name}</div>
+              <div class="text-xs font-bold text-amber-300">${medal.title}</div>
+              <div class="text-[11px] text-slate-400">Entregas: ${p.delivered || 0} • ${medal.desc}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.backToMainMenu = function () {
+      leaveWaitingRoom();
+      document.getElementById('podium-screen').classList.add('hidden');
+      document.getElementById('menu-screen').classList.remove('hidden');
+    };
+
+    // =========================================================================
+    // L. UTILIDADES (TOAST)
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      box.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        box.classList.add('opacity-0', 'translate-y-4');
+      }, 2600);
+    }
+  </script>
+</body>
+</html>
