@@ -259,17 +259,36 @@
     import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     // =========================================================================
-    // A. INICIALIZACIÓN DE FIREBASE CON RESPALDO LOCAL AUTOMÁTICO
+    // A. CONFIGURACIÓN E INICIALIZACIÓN DE FIREBASE
     // =========================================================================
+    // Configuración pública del proyecto Firebase para el navegador.
+    window.__firebase_config = JSON.stringify({
+      apiKey: "AIzaSyA9Cicn1IonubiqDbzOzm95XCRS0wYyWzM",
+      authDomain: "inq2-e0aa5.firebaseapp.com",
+      projectId: "inq2-e0aa5",
+      storageBucket: "inq2-e0aa5.firebasestorage.app",
+      messagingSenderId: "816368305445",
+      appId: "1:816368305445:web:cba8781c3706aa2acc46cc",
+      measurementId: "G-7YF6T9XC7C"
+    });
+    window.__app_id = "gel-rush-online-plus";
+
     let db = null;
     let auth = null;
     let currentUserId = 'local-' + Math.random().toString(36).substring(2, 9);
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'gel-rush-online-plus';
+    const appId = window.__app_id || (typeof __app_id !== 'undefined' ? __app_id : 'gel-rush-online-plus');
 
     async function initFirebaseBackend() {
       try {
-        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-          const firebaseConfig = JSON.parse(__firebase_config);
+        const firebaseConfigValue =
+          window.__firebase_config ||
+          (typeof __firebase_config !== 'undefined' ? __firebase_config : null);
+
+        if (firebaseConfigValue) {
+          const firebaseConfig = typeof firebaseConfigValue === 'string'
+            ? JSON.parse(firebaseConfigValue)
+            : firebaseConfigValue;
+
           const app = initializeApp(firebaseConfig);
           auth = getAuth(app);
           db = getFirestore(app);
@@ -281,9 +300,12 @@
             const cred = await signInAnonymously(auth);
             currentUserId = cred.user.uid;
           }
+          console.info("Firebase conectado correctamente. Usuario:", currentUserId);
+        } else {
+          console.warn("No se encontró configuración de Firebase; se mantiene el modo local.");
         }
       } catch (err) {
-        console.warn("Respaldo local activado automáticamente:", err);
+        console.warn("No se pudo conectar con Firebase; respaldo local activado:", err);
         db = null;
       }
     }
