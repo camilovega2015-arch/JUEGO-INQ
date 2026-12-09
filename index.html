@@ -472,6 +472,7 @@
       players: {},
       particles: [],
       lastSyncTime: 0,
+      lastSentPlayerData: null,
       lastFrameTime: 0
     };
 
@@ -694,7 +695,13 @@
 
         Object.keys(playersMap).forEach(uid => {
           if (uid === currentUserId && state.running) return;
-          state.players[uid] = playersMap[uid];
+          const incomingPlayer = playersMap[uid];
+          const existingPlayer = state.players[uid];
+          state.players[uid] = {
+            ...incomingPlayer,
+            renderX: existingPlayer?.renderX ?? incomingPlayer.x,
+            renderY: existingPlayer?.renderY ?? incomingPlayer.y
+          };
         });
 
         state.duration = data.duration ?? state.duration;
@@ -780,6 +787,8 @@
         isBot,
         x: sp.x,
         y: sp.y,
+        renderX: sp.x,
+        renderY: sp.y,
         walkCycle: 0,
         holding: null,
         dashTimer: 0,
@@ -1089,13 +1098,45 @@
       updateReactors(dt);
       updateParticles(dt);
 
-      if (state.mode === 'online' && db && state.roomCode && now - state.lastSyncTime > 120) {
+      // Suavizar la posición visual de todos los jugadores sin alterar su posición lógica.
+      const renderAlpha = 1 - Math.exp(-14 * dt);
+      Object.values(state.players).forEach(p => {
+        if (!Number.isFinite(p.renderX)) p.renderX = p.x;
+        if (!Number.isFinite(p.renderY)) p.renderY = p.y;
+        p.renderX += (p.x - p.renderX) * renderAlpha;
+        p.renderY += (p.y - p.renderY) * renderAlpha;
+        if (Math.abs(p.x - p.renderX) < 0.1) p.renderX = p.x;
+        if (Math.abs(p.y - p.renderY) < 0.1) p.renderY = p.y;
+      });
+
+      // Enviar el estado del jugador local como máximo cada ~200 ms y solo si cambió.
+      if (state.mode === 'online' && db && state.roomCode && now - state.lastSyncTime >= 200) {
         state.lastSyncTime = now;
         const me = state.players[currentUserId];
         if (me) {
-          updateDoc(getRoomDocRef(state.roomCode), {
-            [`players.${currentUserId}`]: me
-          }).catch(() => {});
+          const playerSyncData = {
+            id: me.id,
+            name: me.name,
+            skinIdx: me.skinIdx,
+            isBot: me.isBot,
+            x: me.x,
+            y: me.y,
+            walkCycle: me.walkCycle,
+            holding: me.holding,
+            dashTimer: me.dashTimer,
+            dashCooldown: me.dashCooldown,
+            slipTimer: me.slipTimer,
+            delivered: me.delivered
+          };
+          const serializedPlayerData = JSON.stringify(playerSyncData);
+          if (serializedPlayerData !== state.lastSentPlayerData) {
+            state.lastSentPlayerData = serializedPlayerData;
+            updateDoc(getRoomDocRef(state.roomCode), {
+              [`players.${currentUserId}`]: playerSyncData
+            }).catch(() => {
+              state.lastSentPlayerData = null;
+            });
+          }
         }
       }
 
@@ -1803,7 +1844,7 @@
       });
 
       // 4. Dibujar Personajes con sombrero de químico
-      const sortedPlayers = Object.values(state.players).sort((a, b) => a.y - b.y);
+      const sortedPlayers = Object.values(state.players).sort((a, b) => (a.renderY ?? a.y) - (b.renderY ?? b.y));
       sortedPlayers.forEach(p => drawCharacter(p));
 
       // 5. Partículas
@@ -1836,7 +1877,7 @@
       const bob = Math.sin(p.walkCycle) * 4;
 
       ctx.save();
-      ctx.translate(p.x, p.y);
+      ctx.translate(p.renderX ?? p.x, p.renderY ?? p.y);
       if (p.slipTimer > 0) {
         ctx.rotate(Math.sin(p.walkCycle) * 0.55);
       }
